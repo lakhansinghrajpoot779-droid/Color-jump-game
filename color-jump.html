@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Jump</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{
+  background:#020617;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  color:#fff;
+}
+#box{
+  width:360px;
+  height:640px;
+  background:#0f172a;
+  border-radius:20px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 0 25px #22d3ee;
+}
+canvas{display:block}
+
+.screen{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background:rgba(0,0,0,0.8);
+  z-index:10;
+}
+
+h1{color:#22d3ee;margin-bottom:20px}
+
+button{
+  padding:12px 32px;
+  background:transparent;
+  color:#22d3ee;
+  border:2px solid #22d3ee;
+  border-radius:30px;
+  font-size:16px;
+  margin-top:10px;
+  transition:.3s;
+}
+button:active{
+  transform:scale(.9);
+  background:#22d3ee;
+  color:#020617;
+}
+
+#ui{
+  position:absolute;
+  top:10px;
+  left:15px;
+  font-size:16px;
+}
+</style>
+</head>
+
+<body>
+<div id="box">
+  <div id="ui">Level: 1</div>
+  <canvas id="game" width="360" height="640"></canvas>
+
+  <div id="start" class="screen">
+    <h1>Color Jump</h1>
+    <button onclick="startGame()">START</button>
+  </div>
+
+  <div id="over" class="screen" style="display:none">
+    <h1>Game Over</h1>
+    <button onclick="restart()">RESTART</button>
+  </div>
+</div>
+
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+
+const colors = ["#22d3ee","#f43f5e","#a3e635","#facc15"];
+
+let ball, obstacle, level=1, speed=2, playing=false;
+
+function reset(){
+  ball={x:180,y:500,r:10,vy:0,color:colors[Math.floor(Math.random()*4)]};
+  obstacle={y:300,h:20,color:colors[Math.floor(Math.random()*4)]};
+}
+
+function startGame(){
+  document.getElementById("start").style.display="none";
+  level=1; speed=2;
+  reset();
+  playing=true;
+  loop();
+}
+
+function restart(){
+  document.getElementById("over").style.display="none";
+  startGame();
+}
+
+c.addEventListener("touchstart",()=>{ball.vy=-6});
+
+function gameOver(){
+  playing=false;
+  document.getElementById("over").style.display="flex";
+}
+
+function loop(){
+  if(!playing) return;
+  ctx.clearRect(0,0,360,640);
+
+  // Ball
+  ball.vy+=0.3;
+  ball.y+=ball.vy;
+  ctx.beginPath();
+  ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+  ctx.fillStyle=ball.color;
+  ctx.fill();
+
+  // Obstacle
+  obstacle.y+=speed;
+  ctx.fillStyle=obstacle.color;
+  ctx.fillRect(0,obstacle.y,360,obstacle.h);
+
+  // Collision
+  if(ball.y+ball.r>obstacle.y && ball.y-ball.r<obstacle.y+obstacle.h){
+    if(ball.color!==obstacle.color) gameOver();
+    else{
+      level++;
+      speed+=0.5;
+      ball.color=colors[Math.floor(Math.random()*4)];
+      obstacle.y=-20;
+      obstacle.color=colors[Math.floor(Math.random()*4)];
+    }
+  }
+
+  if(ball.y>640) gameOver();
+
+  document.getElementById("ui").innerText="Level: "+level;
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
